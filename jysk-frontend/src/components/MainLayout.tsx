@@ -1,56 +1,52 @@
-import React from "react";
-import { NavLink, Outlet } from "react-router-dom";
-
-const TrioCodeLogo: React.FC = () => {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span className="inline-flex items-end gap-0.5 h-5" aria-hidden="true">
-        <span className="w-0.5 h-3 rounded-full bg-[#009999]" />
-        <span className="w-0.5 h-5 rounded-full bg-[#007a7a]" />
-        <span className="w-0.5 h-4 rounded-full bg-[#00b3b3]" />
-      </span>
-      <span className="font-extrabold tracking-wide text-base text-[#007a7a]">
-        TRIO-CODE
-      </span>
-    </span>
-  );
-};
-
-const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-  isActive
-    ? "px-3.5 py-2.5 rounded-md bg-white/20 text-white font-semibold no-underline"
-    : "px-3.5 py-2.5 rounded-md text-white/90 hover:bg-white/10 no-underline";
+import React, { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import Header from "./Header";
 
 const MainLayout: React.FC = () => {
+  const [menuOpen, setMenuOpen] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate();
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    navigate(trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : "/products");
+  };
+
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `px-3 py-2.5 rounded-lg text-sm font-medium transition ${
+      isActive
+        ? "bg-white/20 text-white font-semibold"
+        : "text-teal-50 hover:bg-white/10 hover:text-white"
+    }`;
+
   return (
-    <div className="flex min-h-screen bg-[#f4f6f6] text-slate-800">
-      <aside className="w-64 shrink-0 bg-[#009e9e] text-white p-5 flex flex-col gap-6">
-        <div className="bg-white rounded-md px-3.5 py-2.5 flex items-center justify-between shadow-sm">
-          <TrioCodeLogo />
-          <NavLink
-            to="/"
-            end
-            className="text-xs font-semibold text-slate-600 hover:text-slate-900 no-underline"
-          >
-            На сайт
-          </NavLink>
-        </div>
+    <div className="min-h-screen w-full flex flex-col bg-[#f4f6f6] text-slate-800">
+      <Header
+        onMenuToggle={() => setMenuOpen((prev) => !prev)}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={handleSearchSubmit}
+      />
 
-        <nav className="flex flex-col gap-1.5 text-[15px]">
-          <NavLink to="/" end className={navLinkClass}>
-            Головна
-          </NavLink>
-          <NavLink to="/products" className={navLinkClass}>
-            Каталог
-          </NavLink>
-        </nav>
-      </aside>
+      <div className="flex-1 flex w-full min-h-0">
+        {menuOpen && (
+          <aside className="w-56 shrink-0 bg-[#009999] text-white p-4 flex flex-col gap-2">
+            <NavLink to="/" end className={linkClass}>
+              Головна
+            </NavLink>
+            <NavLink to="/products" className={linkClass}>
+              Каталог
+            </NavLink>
+          </aside>
+        )}
 
-      <main className="flex-1 bg-[#f4f6f6] p-8">
-        <div className="max-w-6xl mx-auto">
-          <Outlet />
-        </div>
-      </main>
+        <main className="flex-1 min-w-0 w-full">
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   );
 };
